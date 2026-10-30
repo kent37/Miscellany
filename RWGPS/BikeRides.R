@@ -190,9 +190,13 @@ tracks_data |>
 tracks_ytd |> 
   ggplot(aes(miles, fill=factor(year), group=year)) +
   geom_histogram(binwidth=5, position='dodge') +
+  geom_vline(data=\(d) summarize(d, median_miles=median(miles), .by=c(year, activity)),
+             aes(xintercept=median_miles), linetype='dashed') +
   scale_y_continuous(minor_breaks=NULL) +
   scale_fill_brewer(palette='Set1') +
-  labs(title='Ride length - year to date', y='Number of rides', fill=NULL) +
+  labs(title='Ride length - year to date', 
+       subtitle='Dashed line is median length',
+       y='Number of rides', fill=NULL) +
   facet_grid(year ~ activity)
 
 # Histogram of speed
