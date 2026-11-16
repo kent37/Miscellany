@@ -49,7 +49,7 @@ plot_miles <- function(tracks_data, y, title) {
     scale_x_continuous(breaks=breaks$year_day, labels=breaks$label,
                        minor_breaks=NULL, 
                        guide=guide_axis(check.overlap=TRUE)) +
-    scale_y_continuous(limits=c(0, 3000), labels=scales::comma) +
+    scale_y_continuous(labels=scales::comma) +
     scale_color_manual(values=year_colors) +
     labs(x='', y='Miles', title=title, color='')
 }
