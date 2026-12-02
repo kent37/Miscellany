@@ -63,21 +63,28 @@ auth_token = get_auth_token(api_key)
 # Get ride data
 tracks_raw = get_rides(api_key, auth_token)
 
-# Data to use for plotting
-tracks_data = tracks_raw |> 
-  filter(activity_type != 'cycling:virtual') |> # No Zwift
+# All rides, including virtual (Zwift)
+tracks_all = tracks_raw |> 
   transmute(datestamp=lubridate::ymd_hms(departed_at),
     year=year(datestamp), month=month(datestamp), yday=yday(datestamp), 
     miles=distance*feet_per_meter/5280,
     elevation=elevation_gain*feet_per_meter,
     moving_time=moving_time/60,
   activity=str_remove(activity_type, 'cycling:')) |> 
-  arrange(datestamp) |> 
+  arrange(datestamp)
+
+# Data to use for plotting - no Zwift
+tracks_data = tracks_all |> 
+  filter(activity != 'virtual') |> # No Zwift
   group_by(year) |> 
   mutate(cum_miles=cumsum(miles), 
          cum_climb=cumsum(elevation),
          cum_time=cumsum(moving_time),
          n=seq_along(miles)) |> 
+  ungroup()
+
+# Data for by-activity plots - includes Zwift as a separate activity
+tracks_activity = tracks_all |> 
   group_by(year, activity) |> 
   mutate(activity_miles=cumsum(miles), 
          activity_climb=cumsum(elevation),
@@ -106,7 +113,7 @@ plot_miles(tracks_ytd, cum_miles, 'Cumulative miles ridden by year') +
                         progress_vs_prior_year(tracks_data, cum_miles, 'miles')))
 
 # Miles by activity
-plot_miles(tracks_data, activity_miles, 'Cumulative miles ridden by year by activity') +
+plot_miles(tracks_activity, activity_miles, 'Cumulative miles ridden by year by activity') +
   facet_wrap(~activity)
 
 # Cumulative climb
@@ -118,7 +125,7 @@ plot_climb(tracks_ytd, cum_climb, 'Cumulative feet climbed by year') +
                         progress_vs_prior_year(tracks_data, cum_climb, 'ft')))
 
 # Climb by activity
-plot_climb(tracks_data, activity_climb, 'Cumulative feet climbed by year by activity') +
+plot_climb(tracks_activity, activity_climb, 'Cumulative feet climbed by year by activity') +
   facet_wrap(~activity)
 
 # Cumulative moving time
@@ -131,7 +138,7 @@ plot_time(tracks_ytd, cum_time, 'Cumulative moving time by year') +
                                                 transform = \(x) x / 60, digits = 1)))
 
 # Time by activity
-plot_time(tracks_data, activity_time, 'Cumulative moving time by year and activity') +
+plot_time(tracks_activity, activity_time, 'Cumulative moving time by year and activity') +
   facet_wrap(~activity)
 
 # Cumulative number of rides
@@ -143,7 +150,7 @@ plot_rides(tracks_ytd, n, 'Cumulative rides by year') +
                         progress_vs_prior_year(tracks_data, n, 'rides')))
 
 # Rides by activity
-plot_rides(tracks_data, activity_rides, 'Cumulative rides by year and activity') +
+plot_rides(tracks_activity, activity_rides, 'Cumulative rides by year and activity') +
   facet_wrap(~activity)
 
 # Monthly miles
