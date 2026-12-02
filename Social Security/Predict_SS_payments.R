@@ -34,7 +34,7 @@ theme_set(theme_minimal())
 
 (p=ggplot(results, aes(current_age, present_value, color=factor(start_age), group=start_age)) +
   geom_line(linewidth=1.5) +
-  geom_line(aes(y=total_payments), linewidth=1.5)+
+ # geom_line(aes(y=total_payments), linewidth=1.5)+
   scale_color_brewer('Start age', palette='Set2') +
   scale_y_continuous(labels=scales::dollar_format()) +
   labs(x='Age', y='Total Payments', 
