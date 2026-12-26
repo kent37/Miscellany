@@ -97,8 +97,9 @@ year_colors <- setNames(
   as.character(sort(unique(tracks_data$year)))
 )
 
-# Data for year-to-date plots (filtered to current day-of-year)
-tracks_ytd <- tracks_data |> filter(yday <= yday(today() + days(7)))
+# Data for year-to-date plots (filtered to current day-of-year plus a week)
+# Add 7 outside yday() so the cutoff doesn't wrap to January in late December
+tracks_ytd <- tracks_data |> filter(yday <= yday(today()) + 7)
 as_of_label <- paste('Showing rides as of',
                      month(today(), label=TRUE, abbr=FALSE), mday(today()))
 
